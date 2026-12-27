@@ -1,6 +1,8 @@
 # StarkLAN (`stark_lan`)
 
 [![StarkLAN CI](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml/badge.svg)](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml)
+[![pub package](https://img.shields.io/pub/v/stark_lan.svg)](https://pub.dev/packages/stark_lan)
+[![pub points](https://img.shields.io/pub/points/stark_lan)](https://pub.dev/packages/stark_lan/score)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Secure Local Network Connectivity SDK for Flutter with Optional Cloud Fallback.**

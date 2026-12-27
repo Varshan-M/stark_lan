@@ -1,6 +1,8 @@
 # stark_lan
 
 [![StarkLAN CI](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml/badge.svg)](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml)
+[![pub package](https://img.shields.io/pub/v/stark_lan.svg)](https://pub.dev/packages/stark_lan)
+[![pub points](https://img.shields.io/pub/points/stark_lan)](https://pub.dev/packages/stark_lan/score)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Varshan-M/stark_lan/blob/main/LICENSE)
 
 **Secure Local Network Connectivity SDK for Flutter with Optional Cloud Fallback.**
@@ -189,6 +191,14 @@ All SDK errors extend the sealed `StarkLanException` hierarchy for exhaustive ha
 | [`stark_lan`](https://github.com/Varshan-M/stark_lan/tree/main/packages/stark_lan) | Core Flutter/Dart SDK (pairing, pinning, discovery, routing) |
 | [`stark_lan_cli`](https://github.com/Varshan-M/stark_lan/tree/main/packages/stark_lan_cli) | Companion CLI & strict loopback-only HTTPS reverse proxy |
 | [`stark_lan_dio`](https://github.com/Varshan-M/stark_lan/tree/main/packages/stark_lan_dio) | Thin `Dio` `HttpClientAdapter` delegating to `stark_lan` |
+
+---
+
+## Quality & Verification
+
+- **`pana` Score:** `160 / 160` (Dart file conventions `30/30`, Documentation `20/20`, Platform support `20/20`, Static analysis `50/50`, Up-to-date dependencies `40/40`)
+- **Static Analysis:** `dart analyze --fatal-infos` — 0 issues
+- **Test Suite:** 20 unit & security tests (`stark_lan`), 4 real pinned-TLS proxy integration tests (`stark_lan_cli`), 1 Dio adapter test (`stark_lan_dio`)
 
 ---
 
