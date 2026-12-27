@@ -1,44 +1,81 @@
 # stark_lan
 
+[![StarkLAN CI](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml/badge.svg)](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Varshan-M/stark_lan/blob/main/LICENSE)
+
 **Secure Local Network Connectivity SDK for Flutter with Optional Cloud Fallback.**
 
-`stark_lan` enables Flutter apps on mobile (Android & iOS) to discover and securely communicate with any local HTTP service (FastAPI, Ollama, Express, Go, Raspberry Pi services, etc.) over the same Wi-Fi/LAN—with **zero manual `.crt` pasting** and **zero hardcoded LAN IPs**.
+`stark_lan` enables Flutter apps on Android and iOS to discover and securely communicate with any local HTTP service (FastAPI, Ollama, Express, Go, Raspberry Pi services, local dashboards, POS hubs) over the same Wi-Fi/LAN—with **zero manual `.crt` pasting** and **zero hardcoded LAN IPs**.
 
-## Security Guarantees
-- **Strict SHA-256 Certificate Pinning:** Uses constant-time DER SHA-256 verification. Never globally disables SSL verification.
-- **Ephemeral One-Time Pairing:** QR/PIN codes are short-lived and single-use, exchanged over pinned TLS for per-device credentials.
-- **Token Rotation & Revocation:** Automatic `401` token refresh and instant host-side client revocation.
-- **Safe Optional Cloud Fallback:** Works 100% offline by default. Opt-in `CloudFallbackPolicy` guards sensitive path prefixes and prevents duplicate `POST` execution.
+---
 
-## Quick Start
+## Why StarkLAN?
 
-```dart
-import 'package:stark_lan/stark_lan.dart';
+Connecting a mobile app to a local server usually forces developers into fragile or insecure workarounds:
 
-final store = InMemoryCredentialStore(); // Use OS-backed secure storage in prod
-final discovery = MdnsLanDiscovery();
-final pairing = PairingClient(credentialStore: store, discovery: discovery);
+| Common Workaround | Problem | How `stark_lan` Solves It |
+| :--- | :--- | :--- |
+| Hardcoding `192.168.x.x` | Breaks whenever DHCP reassigns IPs | **mDNS discovery** keyed by `deviceId` with automatic IP re-resolution |
+| `badCertificateCallback => true` | Disables TLS globally (vulnerable to MITM) | **Strict constant-time SHA-256 DER pinning** per paired device |
+| Long-lived token in QR code | Anyone who sees the QR has permanent access | **Short-lived, single-use pairing code** exchanged over pinned TLS |
+| Plain HTTP on LAN | Blocked by Android/iOS cleartext rules & readable on Wi-Fi | **Pinned HTTPS** with per-device bearer tokens, rotation, and revocation |
+| Blind cloud fallback | Leaks local-only data or duplicates `POST` mutations | **Opt-in `CloudFallbackPolicy`** with sensitive-path & `POST` guards |
 
-// 1. Pair once from QR/PIN URI
-final device = await pairing.pairFromUri(
-  scannedQrUri,
-  clientName: 'My Phone',
-);
+---
 
-// 2. Make authenticated, pinned HTTPS requests
-final client = StarkLanClient(
-  deviceId: device.deviceId,
-  credentialStore: store,
-  discovery: discovery,
-  pairingClient: pairing,
-);
+## Features
 
-final response = await client.get(Uri.parse('/health'));
+- **Automatic LAN Discovery:** Resolves `_starklan._tcp.local` via mDNS (`MdnsLanDiscovery`) and recovers automatically when the host IP or Wi-Fi network changes (`notifyNetworkChanged()`).
+- **Two-Step Ephemeral Pairing:** Scans/parses `starklan://pair?...` URIs containing a short-lived, single-use code (or 6-digit PIN) and exchanges it over pinned TLS for per-device `accessToken` + `refreshToken`.
+- **Strict SHA-256 Pinning:** `PinnedTlsHttpClient` verifies the exact 64-character SHA-256 DER certificate fingerprint in constant time. Never disables SSL globally.
+- **Token Lifecycle Management:** Automatic `401` token refresh (`PairingClient.refreshToken`) and instant host-side client revocation.
+- **Connection Status Stream:** Broadcasts `StarkLanConnectionState` (`discovering`, `connectedLocal`, `connectedCloud`, `disconnected`, `reconnecting`).
+- **Safe Optional Cloud Fallback:** Works 100% offline by default. When configured with `CloudFallbackPolicy`, only falls back when local is unavailable, blocks `sensitivePathPrefixes`, and prevents duplicate non-idempotent `POST` execution (`StarkLanRequestAmbiguousException`).
+- **Testable by Design:** Uses an abstract `CredentialStore` (`InMemoryCredentialStore` for tests, OS-backed secure storage in production).
+
+---
+
+## Security Architecture
+
+```text
+[Host: Local Service :8000]                  [Flutter App: Android / iOS]
+          |                                                |
+   stark_lan_cli (:8443)                                   |
+   - ECDSA P-256 cert + SHA-256 fp                         |
+   - Single-use QR/PIN (rate-limited)  --- 1. QR/PIN --->  |  PairingClient.pairFromUri()
+   - Loopback-only reverse proxy       <== 2. Pinned TLS ==|  (SHA-256 verified)
+          |                            --- 3. Tokens --->  |  CredentialStore
+          |                                                |
+          |                            <-- 4. mDNS ------- |  MdnsLanDiscovery
+          |                            <== 5. HTTPS + Auth |  StarkLanClient
 ```
+
+---
+
+## Installation
+
+Add `stark_lan` to your `pubspec.yaml`:
+
+```yaml
+dependencies:
+  stark_lan: ^0.1.0-dev.1
+```
+
+For Dio users, also add `stark_lan_dio`:
+
+```yaml
+dependencies:
+  stark_lan_dio: ^0.1.0-dev.1
+```
+
+---
 
 ## Platform Setup
 
 ### Android (`android/app/src/main/AndroidManifest.xml`)
+
+Add the required network and multicast permissions inside `<manifest>`:
+
 ```xml
 <uses-permission android:name="android.permission.INTERNET" />
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -46,11 +83,115 @@ final response = await client.get(Uri.parse('/health'));
 ```
 
 ### iOS (`ios/Runner/Info.plist`)
+
+iOS 14+ requires Local Network Privacy declarations for mDNS discovery:
+
 ```xml
 <key>NSLocalNetworkUsageDescription</key>
-<string>Used to securely discover and connect to paired local services.</string>
+<string>StarkLAN uses your local network to securely discover and connect to paired services on your Wi-Fi.</string>
 <key>NSBonjourServices</key>
 <array>
   <string>_starklan._tcp</string>
 </array>
 ```
+
+---
+
+## Usage
+
+### 1. Expose Your Local Service (`stark_lan_cli`)
+
+Run the companion CLI next to any local HTTP service on your laptop or Raspberry Pi:
+
+```bash
+dart run bin/starklan.dart expose --target http://127.0.0.1:8000 --name MyLaptop
+```
+
+It prints a `starklan://pair?...` URI, a 6-digit PIN, and an ASCII QR code.
+
+### 2. Pair Once in Flutter
+
+```dart
+import 'package:stark_lan/stark_lan.dart';
+
+final store = InMemoryCredentialStore(); // Replace with OS secure storage in production
+final discovery = MdnsLanDiscovery();
+final pairingClient = PairingClient(
+  credentialStore: store,
+  discovery: discovery,
+);
+
+final device = await pairingClient.pairFromUri(
+  scannedQrUri,
+  clientName: 'Pixel 9',
+);
+```
+
+### 3. Make Authenticated Pinned Requests
+
+`StarkLanClient` extends `http.BaseClient`, so it works with any `package:http` code:
+
+```dart
+final client = StarkLanClient(
+  deviceId: device.deviceId,
+  credentialStore: store,
+  discovery: discovery,
+  pairingClient: pairingClient,
+);
+
+client.connectionState.listen((state) {
+  // discovering, connectedLocal, connectedCloud, disconnected, reconnecting
+});
+
+final response = await client.get(Uri.parse('/health'));
+```
+
+### 4. Optional Safe Cloud Fallback
+
+By default, `StarkLanClient` operates **local-only** with zero internet required. You can opt into cloud fallback with explicit safety guards:
+
+```dart
+final client = StarkLanClient(
+  deviceId: device.deviceId,
+  credentialStore: store,
+  discovery: discovery,
+  cloudFallbackPolicy: CloudFallbackPolicy(
+    cloudFallbackUri: Uri.parse('https://api.example.com'),
+    allowByDefault: true,
+    sensitivePathPrefixes: const ['/local-secrets', '/admin'],
+  ),
+);
+```
+
+- Routes matching `sensitivePathPrefixes` **never** leave the LAN.
+- Non-idempotent `POST`/`PUT`/`DELETE` requests **never** silently retry on the cloud if a local socket drops mid-flight (throws `StarkLanRequestAmbiguousException`).
+
+---
+
+## Error Handling
+
+All SDK errors extend the sealed `StarkLanException` hierarchy for exhaustive handling:
+
+- `StarkLanPairingException` — Malformed, expired, or already-used pairing code
+- `StarkLanPinMismatchException` — Server certificate SHA-256 mismatch
+- `StarkLanRateLimitedException` — Host rate limit triggered (`retryAfter` included)
+- `StarkLanUnauthorizedException` — Revoked client or invalid refresh token
+- `StarkLanUnavailableException` — Local host unreachable and cloud fallback disallowed
+- `StarkLanClientIsolationException` — Wi-Fi AP/Client Isolation blocking LAN traffic
+- `StarkLanRequestAmbiguousException` — Non-idempotent request failed mid-flight
+
+---
+
+## Ecosystem
+
+| Package | Purpose |
+| :--- | :--- |
+| [`stark_lan`](https://github.com/Varshan-M/stark_lan/tree/main/packages/stark_lan) | Core Flutter/Dart SDK (pairing, pinning, discovery, routing) |
+| [`stark_lan_cli`](https://github.com/Varshan-M/stark_lan/tree/main/packages/stark_lan_cli) | Companion CLI & strict loopback-only HTTPS reverse proxy |
+| [`stark_lan_dio`](https://github.com/Varshan-M/stark_lan/tree/main/packages/stark_lan_dio) | Thin `Dio` `HttpClientAdapter` delegating to `stark_lan` |
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

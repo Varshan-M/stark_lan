@@ -1,8 +1,33 @@
 # StarkLAN (`stark_lan`)
 
+[![StarkLAN CI](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml/badge.svg)](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Secure Local Network Connectivity SDK for Flutter with Optional Cloud Fallback.**
 
+StarkLAN lets Flutter apps on Android and iOS discover and securely communicate with any local HTTP service (FastAPI, Ollama, Express, Go, Raspberry Pi services, etc.) over the same Wi-Fi/LAN—using strict SHA-256 certificate pinning, ephemeral one-time QR/PIN pairing, and automatic IP-change recovery.
+
 ## Packages
-- `packages/stark_lan` — Core SDK (pairing, strict SHA-256 TLS pinning, mDNS discovery, credential store, safe hybrid routing)
-- `packages/stark_lan_cli` — Companion CLI & strict localhost HTTPS reverse proxy
-- `packages/stark_lan_dio` — Optional Dio `HttpClientAdapter`
+
+- [`packages/stark_lan`](packages/stark_lan) — Core SDK (ephemeral pairing, constant-time SHA-256 TLS pinning, mDNS discovery, `CredentialStore`, `StarkLanClient`, safe optional cloud fallback)
+- [`packages/stark_lan_cli`](packages/stark_lan_cli) — Companion CLI & strict loopback-only HTTPS reverse proxy with ECDSA P-256 cert generation, QR/PIN pairing, rate limiting, and client revocation
+- [`packages/stark_lan_dio`](packages/stark_lan_dio) — Optional thin `Dio` `HttpClientAdapter`
+- [`example/`](example) — Complete Flutter demo app with Android & iOS permissions
+
+## Quick Start
+
+1. **Expose any local service on your laptop/host:**
+   ```bash
+   cd packages/stark_lan_cli
+   dart run bin/starklan.dart expose --target http://127.0.0.1:8000
+   ```
+2. **Run the Flutter example app on a phone on the same Wi-Fi:**
+   ```bash
+   cd example
+   flutter run
+   ```
+3. Paste the `starklan://pair?...` URI from the CLI into the app, tap **Pair Device**, and send pinned HTTPS requests!
+
+## License
+
+MIT License — see [LICENSE](LICENSE).
