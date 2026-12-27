@@ -1,4 +1,4 @@
-## 0.1.0-dev.1
+## 0.1.0
 
 - Initial release of `stark_lan`:
   - `PairingPayload` & `PairingClient` for ephemeral, single-use QR/PIN pairing over pinned TLS.

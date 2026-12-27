@@ -58,7 +58,7 @@ Add `stark_lan` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  stark_lan: ^0.1.0-dev.1
+  stark_lan: ^0.1.0
 ```
 
 For Dio users, also add `stark_lan_dio`:
