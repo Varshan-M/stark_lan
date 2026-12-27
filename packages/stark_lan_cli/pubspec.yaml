@@ -1,0 +1,23 @@
+name: stark_lan_cli
+description: Companion CLI and strict HTTPS reverse proxy for StarkLAN.
+version: 0.1.0-dev.1
+publish_to: none
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  args: ^2.5.0
+  basic_utils: ^5.7.0
+  crypto: ^3.0.3
+  qr: ^3.0.2
+  stark_lan:
+    path: ../stark_lan
+
+dev_dependencies:
+  http: ^1.2.0
+  lints: ^5.0.0
+  test: ^1.25.0
+
+executables:
+  starklan: starklan

@@ -1,0 +1,53 @@
+name: StarkLAN CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  dart-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.9.2'
+
+      - name: Analyze & test stark_lan
+        working-directory: packages/stark_lan
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+
+      - name: Analyze & test stark_lan_cli
+        working-directory: packages/stark_lan_cli
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+
+      - name: Analyze & test stark_lan_dio
+        working-directory: packages/stark_lan_dio
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+
+  flutter-example:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.3'
+          channel: 'stable'
+
+      - name: Analyze & test example app
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test

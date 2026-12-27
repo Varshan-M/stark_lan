@@ -1,0 +1,17 @@
+name: stark_lan_dio
+description: Optional Dio HttpClientAdapter for StarkLAN, delegating all security and routing to stark_lan.
+version: 0.1.0-dev.1
+publish_to: none
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  dio: ^5.4.0
+  http: ^1.2.0
+  stark_lan:
+    path: ../stark_lan
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0
