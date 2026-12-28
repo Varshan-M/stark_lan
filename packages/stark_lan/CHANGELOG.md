@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Replace ASCII architecture diagram in `README.md` with rendered diagram image.
+
 ## 0.1.1
 
 - Format all library and test files with `dart format` for full pub.dev static analysis compliance.
