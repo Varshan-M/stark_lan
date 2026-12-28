@@ -10,7 +10,8 @@ sealed class StarkLanException implements Exception {
   final Object? cause;
 
   @override
-  String toString() => '$runtimeType: $message${cause != null ? ' ($cause)' : ''}';
+  String toString() =>
+      '$runtimeType: $message${cause != null ? ' ($cause)' : ''}';
 }
 
 /// Thrown when a pairing URI, QR payload, or PIN exchange is invalid or expired.

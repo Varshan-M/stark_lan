@@ -59,7 +59,8 @@ void main() {
       );
     });
 
-    test('rejects tampered certificate fingerprint with StarkLanPinMismatchException',
+    test(
+        'rejects tampered certificate fingerprint with StarkLanPinMismatchException',
         () async {
       final session = proxy.createPairingUri(hostHint: '127.0.0.1');
       final tampered = PairingPayload(
@@ -79,7 +80,8 @@ void main() {
       );
     });
 
-    test('full flow: pair, one-time code enforcement, proxy GET/POST, refresh, revoke',
+    test(
+        'full flow: pair, one-time code enforcement, proxy GET/POST, refresh, revoke',
         () async {
       final store = InMemoryCredentialStore();
       final discovery = StaticLanDiscovery(<String, DiscoveredHost>{
@@ -140,7 +142,8 @@ void main() {
       expect(postJson['body'], 'hello-starklan');
 
       // Rotate token and verify new token works.
-      final rotated = await pairingClient.refreshToken(device, host: '127.0.0.1');
+      final rotated =
+          await pairingClient.refreshToken(device, host: '127.0.0.1');
       expect(rotated.accessToken, isNot(device.accessToken));
       final afterRefresh = await client.get(Uri.parse('/api/after-refresh'));
       expect(afterRefresh.statusCode, 200);

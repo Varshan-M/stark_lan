@@ -96,7 +96,8 @@ class PairingClient {
           .timeout(requestTimeout);
 
       if (response.statusCode == 429) {
-        final retrySeconds = int.tryParse(response.headers['retry-after'] ?? '');
+        final retrySeconds =
+            int.tryParse(response.headers['retry-after'] ?? '');
         throw StarkLanRateLimitedException(
           'Too many pairing attempts.',
           retryAfter:

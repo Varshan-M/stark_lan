@@ -39,7 +39,8 @@ Future<void> main(List<String> arguments) async {
   if (results['help'] == true || results.command == null) {
     stdout.writeln('StarkLAN CLI — Secure Local Network Reverse Proxy');
     stdout.writeln(parser.usage);
-    stdout.writeln('\nCommands:\n  expose    Expose a local HTTP service over pinned TLS');
+    stdout.writeln(
+        '\nCommands:\n  expose    Expose a local HTTP service over pinned TLS');
     return;
   }
 
@@ -85,7 +86,8 @@ Future<void> main(List<String> arguments) async {
       stdout.writeln('LAN Address : https://$lanIp:$boundPort');
     }
     stdout.writeln('Fingerprint : ${certBundle.sha256Fingerprint}');
-    stdout.writeln('Pairing PIN : ${pairing.pin} (expires ${pairing.expiresAt.toLocal()})');
+    stdout.writeln(
+        'Pairing PIN : ${pairing.pin} (expires ${pairing.expiresAt.toLocal()})');
     stdout.writeln('Pairing URI : ${pairing.pairingUri}\n');
     _printAsciiQr(pairing.pairingUri.toString());
     stdout.writeln('\nPress Ctrl+C to stop.');

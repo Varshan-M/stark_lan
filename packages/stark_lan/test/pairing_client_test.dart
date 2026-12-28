@@ -11,7 +11,8 @@ void main() {
       '9f4a221100bcdeff1234567890abcdef1234567890abcdef1234567890abcd08';
 
   group('PairingClient', () {
-    test('pairFromUri exchanges one-time code and stores PairedDevice', () async {
+    test('pairFromUri exchanges one-time code and stores PairedDevice',
+        () async {
       final store = InMemoryCredentialStore();
       final discovery = StaticLanDiscovery(<String, DiscoveredHost>{
         'dev-1': DiscoveredHost(
@@ -26,7 +27,8 @@ void main() {
         credentialStore: store,
         discovery: discovery,
         clientFactory: (fp, {onPinMismatch}) => MockClient((request) async {
-          expect(request.url.toString(), 'https://192.168.1.50:8443/__starklan/pair');
+          expect(request.url.toString(),
+              'https://192.168.1.50:8443/__starklan/pair');
           final body = jsonDecode(request.body) as Map<String, dynamic>;
           expect(body['pairingCode'], 'otp-999');
           expect(body['clientName'], 'Pixel-9');

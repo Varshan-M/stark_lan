@@ -1,3 +1,7 @@
+## 0.1.1
+
+- Format all library and test files with `dart format` for full pub.dev static analysis compliance.
+
 ## 0.1.0
 
 - Initial release of `stark_lan`:

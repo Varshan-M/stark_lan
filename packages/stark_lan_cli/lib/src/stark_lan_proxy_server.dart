@@ -125,21 +125,25 @@ class StarkLanProxyServer {
       }
 
       if (path.startsWith('/__starklan/')) {
-        await _writeJson(request.response, HttpStatus.notFound, <String, dynamic>{
+        await _writeJson(
+            request.response, HttpStatus.notFound, <String, dynamic>{
           'error': 'Unknown StarkLAN control endpoint.',
         });
         return;
       }
 
       final client = registry.authenticate(
-        authorizationHeader: request.headers.value(HttpHeaders.authorizationHeader),
+        authorizationHeader:
+            request.headers.value(HttpHeaders.authorizationHeader),
         clientIdHeader: request.headers.value('x-starklan-client'),
       );
       if (client == null) {
         await _writeJson(
           request.response,
           HttpStatus.unauthorized,
-          <String, dynamic>{'error': 'Unauthorized or revoked StarkLAN client.'},
+          <String, dynamic>{
+            'error': 'Unauthorized or revoked StarkLAN client.'
+          },
         );
         return;
       }
@@ -179,8 +183,7 @@ class StarkLanProxyServer {
 
     final code = body['pairingCode'] as String? ?? '';
     final clientName = body['clientName'] as String? ?? '';
-    final remoteIp =
-        request.connectionInfo?.remoteAddress.address ?? 'unknown';
+    final remoteIp = request.connectionInfo?.remoteAddress.address ?? 'unknown';
 
     final result = registry.attemptPairing(
       code: code,

@@ -125,7 +125,8 @@ class PairingRegistry {
 
     if (_activeQrCode == null || _pairingExpiresAt == null) {
       _recordFailure(remoteIp, now);
-      return const PairingRejected('No active pairing session.', statusCode: 410);
+      return const PairingRejected('No active pairing session.',
+          statusCode: 410);
     }
 
     if (_pairingConsumed) {
@@ -138,7 +139,8 @@ class PairingRegistry {
 
     if (now.isAfter(_pairingExpiresAt!)) {
       _recordFailure(remoteIp, now);
-      return const PairingRejected('Pairing code has expired.', statusCode: 410);
+      return const PairingRejected('Pairing code has expired.',
+          statusCode: 410);
     }
 
     final matches = _constantTimeEquals(code, _activeQrCode!) ||

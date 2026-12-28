@@ -19,7 +19,7 @@ class PairingPayload {
     this.deviceName,
     this.hostHint,
   }) : certificateFingerprint =
-           PinnedTlsHttpClient.normalizeSha256Hex(certificateFingerprint) {
+            PinnedTlsHttpClient.normalizeSha256Hex(certificateFingerprint) {
     if (version != currentVersion) {
       throw StarkLanPairingException(
         'Unsupported pairing payload version: $version.',

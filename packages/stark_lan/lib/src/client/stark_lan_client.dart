@@ -64,7 +64,8 @@ class StarkLanClient extends http.BaseClient {
   StarkLanConnectionState get currentState => _currentState;
 
   /// Broadcast stream of [StarkLanConnectionState] updates.
-  Stream<StarkLanConnectionState> get connectionState => _stateController.stream;
+  Stream<StarkLanConnectionState> get connectionState =>
+      _stateController.stream;
 
   void _emitState(StarkLanConnectionState next) {
     if (_currentState == next) return;
