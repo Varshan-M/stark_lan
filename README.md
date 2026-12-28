@@ -9,6 +9,8 @@
 
 StarkLAN lets Flutter apps on Android and iOS discover and securely communicate with any local HTTP service (FastAPI, Ollama, Express, Go, Raspberry Pi services, etc.) over the same Wi-Fi/LAN—using strict SHA-256 certificate pinning, ephemeral one-time QR/PIN pairing, and automatic IP-change recovery.
 
+![StarkLAN Security & Pairing Architecture](doc/architecture.jpg)
+
 ## Packages
 
 - [`packages/stark_lan`](packages/stark_lan) — Core SDK (ephemeral pairing, constant-time SHA-256 TLS pinning, mDNS discovery, `CredentialStore`, `StarkLanClient`, safe optional cloud fallback)

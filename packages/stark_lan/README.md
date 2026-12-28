@@ -39,18 +39,7 @@ Connecting a mobile app to a local server usually forces developers into fragile
 
 ## Security Architecture
 
-```text
-[Host: Local Service :8000]                  [Flutter App: Android / iOS]
-          |                                                |
-   stark_lan_cli (:8443)                                   |
-   - ECDSA P-256 cert + SHA-256 fp                         |
-   - Single-use QR/PIN (rate-limited)  --- 1. QR/PIN --->  |  PairingClient.pairFromUri()
-   - Loopback-only reverse proxy       <== 2. Pinned TLS ==|  (SHA-256 verified)
-          |                            --- 3. Tokens --->  |  CredentialStore
-          |                                                |
-          |                            <-- 4. mDNS ------- |  MdnsLanDiscovery
-          |                            <== 5. HTTPS + Auth |  StarkLanClient
-```
+![StarkLAN Security & Pairing Architecture](https://raw.githubusercontent.com/Varshan-M/stark_lan/main/doc/architecture.jpg)
 
 ---
 
