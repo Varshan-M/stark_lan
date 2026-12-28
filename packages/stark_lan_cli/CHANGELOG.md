@@ -1,4 +1,4 @@
-## 0.1.0-dev.1
+## 0.1.0
 
 - Initial release of `stark_lan_cli`:
   - Self-signed ECDSA P-256 certificate generator with SHA-256 DER fingerprint output.

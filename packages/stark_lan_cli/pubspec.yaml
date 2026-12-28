@@ -1,7 +1,16 @@
 name: stark_lan_cli
-description: Companion CLI and strict HTTPS reverse proxy for StarkLAN.
-version: 0.1.0-dev.1
-publish_to: none
+description: >-
+  Companion CLI and strict loopback-only HTTPS reverse proxy for StarkLAN,
+  with ECDSA P-256 cert generation, ephemeral QR/PIN pairing, and rate limiting.
+version: 0.1.0
+repository: https://github.com/Varshan-M/stark_lan
+issue_tracker: https://github.com/Varshan-M/stark_lan/issues
+topics:
+  - networking
+  - security
+  - cli
+  - tls
+  - reverse-proxy
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
@@ -11,8 +20,7 @@ dependencies:
   basic_utils: ^5.7.0
   crypto: ^3.0.3
   qr: ^3.0.2
-  stark_lan:
-    path: ../stark_lan
+  stark_lan: ^0.1.2
 
 dev_dependencies:
   http: ^1.2.0
