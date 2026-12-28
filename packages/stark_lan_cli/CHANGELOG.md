@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Pin `qr: ^3.0.2` to match Dart 3.5+ compatibility and restore full static analysis & platform scores.
+
 ## 0.1.1
 
 - Add `example/main.dart` and widen `qr` dependency constraint to `>=3.0.2 <5.0.0`.

@@ -1,3 +1,5 @@
+![StarkLAN](doc/logo.svg)
+
 # StarkLAN (`stark_lan`)
 
 [![StarkLAN CI](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml/badge.svg)](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml)

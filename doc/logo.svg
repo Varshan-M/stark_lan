@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" width="800" height="180" role="img" aria-label="StarkLAN Logo">
+  <defs>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.45"/>
+      <stop offset="65%" stop-color="#06B6D4" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#121216" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="cyanBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark Sentry-style background -->
+  <rect width="800" height="180" rx="16" fill="#121216"/>
+
+  <!-- Subtle radial glow behind Arc Reactor -->
+  <circle cx="170" cy="90" r="68" fill="url(#coreGlow)"/>
+
+  <!-- Arc Reactor Geometric Icon -->
+  <g transform="translate(170, 90)">
+    <!-- Outer ring -->
+    <circle cx="0" cy="0" r="46" fill="none" stroke="#F5F7FA" stroke-width="5.5"/>
+
+    <!-- Radial coil dividers -->
+    <g stroke="#22D3EE" stroke-width="3.5" stroke-linecap="round" opacity="0.9">
+      <line x1="0" y1="-43" x2="0" y2="-28"/>
+      <line x1="37.2" y1="-21.5" x2="24.2" y2="-14"/>
+      <line x1="37.2" y1="21.5" x2="24.2" y2="14"/>
+      <line x1="0" y1="43" x2="0" y2="28"/>
+      <line x1="-37.2" y1="21.5" x2="-24.2" y2="14"/>
+      <line x1="-37.2" y1="-21.5" x2="-24.2" y2="-14"/>
+    </g>
+
+    <!-- Segmented inner arc ring -->
+    <circle cx="0" cy="0" r="34" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="14 21.6" stroke-dashoffset="7"/>
+
+    <!-- Outer inverted triangle -->
+    <polygon points="-29,-17 29,-17 0,34" fill="none" stroke="#67E8F9" stroke-width="5" stroke-linejoin="round" filter="url(#cyanBlur)"/>
+    <polygon points="-29,-17 29,-17 0,34" fill="none" stroke="#F5F7FA" stroke-width="2.5" stroke-linejoin="round"/>
+
+    <!-- Inner core triangle -->
+    <polygon points="-14,-8 14,-8 0,17" fill="#E0F2FE" stroke="#22D3EE" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+
+  <!-- STARKLAN Wordmark -->
+  <text x="248" y="110"
+        font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif"
+        font-size="58"
+        font-weight="700"
+        letter-spacing="10"
+        fill="#F5F7FA">STARKLAN</text>
+</svg>

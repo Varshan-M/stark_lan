@@ -1,3 +1,5 @@
+![StarkLAN](https://raw.githubusercontent.com/Varshan-M/stark_lan/main/doc/logo.svg)
+
 # stark_lan_cli
 
 [![StarkLAN CI](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml/badge.svg)](https://github.com/Varshan-M/stark_lan/actions/workflows/ci.yml)
