@@ -1,3 +1,7 @@
+## 0.1.3
+
+- Add StarkLAN Arc Reactor logo banner to `README.md`.
+
 ## 0.1.2
 
 - Replace ASCII architecture diagram in `README.md` with rendered diagram image.

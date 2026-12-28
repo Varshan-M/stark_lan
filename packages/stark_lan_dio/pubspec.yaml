@@ -2,7 +2,7 @@ name: stark_lan_dio
 description: >-
   Optional Dio HttpClientAdapter for StarkLAN, delegating all TLS pinning,
   mDNS discovery, token rotation, and safe cloud fallback to stark_lan.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/Varshan-M/stark_lan
 issue_tracker: https://github.com/Varshan-M/stark_lan/issues
 topics:

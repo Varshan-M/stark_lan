@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" width="800" height="180" role="img" aria-label="StarkLAN Logo">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 180" width="860" height="180" role="img" aria-label="Stark LAN Logo">
   <defs>
     <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.45"/>
@@ -15,7 +15,7 @@
   </defs>
 
   <!-- Dark Sentry-style background -->
-  <rect width="800" height="180" rx="16" fill="#121216"/>
+  <rect width="860" height="180" rx="16" fill="#121216"/>
 
   <!-- Subtle radial glow behind Arc Reactor -->
   <circle cx="170" cy="90" r="68" fill="url(#coreGlow)"/>
@@ -46,11 +46,11 @@
     <polygon points="-14,-8 14,-8 0,17" fill="#E0F2FE" stroke="#22D3EE" stroke-width="2" stroke-linejoin="round"/>
   </g>
 
-  <!-- STARKLAN Wordmark -->
+  <!-- STARK LAN Wordmark -->
   <text x="248" y="110"
         font-family="'Segoe UI', 'Inter', 'Helvetica Neue', Arial, sans-serif"
         font-size="58"
         font-weight="700"
         letter-spacing="10"
-        fill="#F5F7FA">STARKLAN</text>
+        fill="#F5F7FA">STARK LAN</text>
 </svg>
