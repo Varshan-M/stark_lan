@@ -1,3 +1,7 @@
+## 0.1.1
+
+- Add `example/main.dart` and widen `qr` dependency constraint to `>=3.0.2 <5.0.0`.
+
 ## 0.1.0
 
 - Initial release of `stark_lan_cli`:
