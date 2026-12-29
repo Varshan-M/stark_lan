@@ -34,6 +34,10 @@ StarkLAN lets Flutter apps on Android and iOS discover and securely communicate 
    ```
 3. Paste the `starklan://pair?...` URI from the CLI into the app, tap **Pair Device**, and send pinned HTTPS requests!
 
+## Author
+
+Built by **[Varshan M](https://github.com/Varshan-M)**.
+
 ## License
 
 MIT License — see [LICENSE](LICENSE).

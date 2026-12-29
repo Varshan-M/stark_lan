@@ -89,6 +89,12 @@ The CLI prints:
 
 ---
 
+## Author
+
+Built by **[Varshan M](https://github.com/Varshan-M)**.
+
+---
+
 ## License
 
 MIT License — see [LICENSE](LICENSE).
