@@ -2,7 +2,7 @@ name: stark_lan
 description: >-
   Secure Local Network Connectivity SDK for Flutter with strict SHA-256 TLS
   pinning, mDNS discovery, ephemeral QR/PIN pairing, and optional cloud fallback.
-version: 0.1.3
+version: 0.2.0
 repository: https://github.com/Varshan-M/stark_lan
 issue_tracker: https://github.com/Varshan-M/stark_lan/issues
 topics:

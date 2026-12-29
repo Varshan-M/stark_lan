@@ -51,7 +51,7 @@ Add `stark_lan` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  stark_lan: ^0.1.0
+  stark_lan: ^0.2.0
 ```
 
 For Dio users, also add `stark_lan_dio`:
@@ -74,6 +74,16 @@ Add the required network and multicast permissions inside `<manifest>`:
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 ```
+
+On many physical Android devices, the Wi-Fi chip filters incoming mDNS packets unless the app also holds a `WifiManager.MulticastLock` during discovery. Pass a `MulticastLockHandler` (backed by a small `MethodChannel` in `MainActivity.kt`—see `example/`) to `MdnsLanDiscovery`:
+
+```dart
+final discovery = MdnsLanDiscovery(
+  multicastLock: myAndroidMulticastLockHandler,
+);
+```
+
+> **Tip (AP-Isolated Office/Campus Wi-Fi):** If your Wi-Fi blocks device-to-device traffic during USB development, `adb reverse tcp:8000 tcp:8000` is a handy USB fallback to forward `localhost:8000` on your phone directly to your laptop.
 
 ### iOS (`ios/Runner/Info.plist`)
 

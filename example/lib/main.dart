@@ -1,7 +1,33 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:stark_lan/stark_lan.dart';
+
+class _AndroidMulticastLock implements MulticastLockHandler {
+  static const _channel = MethodChannel('dev.starklan/multicast_lock');
+
+  @override
+  Future<void> acquire() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _channel.invokeMethod<bool>('acquire');
+    } on MissingPluginException {
+      // Ignored in widget tests or when channel is not registered.
+    }
+  }
+
+  @override
+  Future<void> release() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _channel.invokeMethod<bool>('release');
+    } on MissingPluginException {
+      // Ignored in widget tests or when channel is not registered.
+    }
+  }
+}
 
 void main() {
   runApp(const StarkLanExampleApp());
@@ -38,7 +64,7 @@ class _StarkLanHomePageState extends State<StarkLanHomePage>
   final _pathController = TextEditingController(text: '/');
 
   final _credentialStore = InMemoryCredentialStore();
-  final _discovery = MdnsLanDiscovery();
+  final _discovery = MdnsLanDiscovery(multicastLock: _AndroidMulticastLock());
   late final PairingClient _pairingClient;
 
   StarkLanClient? _client;

@@ -31,6 +31,29 @@ class DiscoveredHost {
   final String? name;
 }
 
+/// Hook for acquiring and releasing an OS-level multicast lock (such as
+/// Android's `WifiManager.MulticastLock`) around mDNS discovery.
+abstract interface class MulticastLockHandler {
+  /// Acquires the multicast lock before mDNS discovery starts.
+  Future<void> acquire();
+
+  /// Releases the multicast lock after mDNS discovery finishes.
+  Future<void> release();
+}
+
+/// Default no-op [MulticastLockHandler] for platforms that do not require an
+/// explicit multicast lock.
+class NoopMulticastLockHandler implements MulticastLockHandler {
+  /// Creates a [NoopMulticastLockHandler].
+  const NoopMulticastLockHandler();
+
+  @override
+  Future<void> acquire() async {}
+
+  @override
+  Future<void> release() async {}
+}
+
 /// Abstract local-network discovery interface for StarkLAN hosts.
 abstract interface class LanDiscovery {
   /// Default mDNS service type advertised by StarkLAN hosts.
@@ -61,10 +84,14 @@ class MdnsLanDiscovery implements LanDiscovery {
   MdnsLanDiscovery({
     this.serviceType = LanDiscovery.defaultServiceType,
     MDnsClient? client,
+    this.multicastLock,
   }) : _client = client ?? MDnsClient();
 
   /// mDNS service type to query.
   final String serviceType;
+
+  /// Optional OS multicast lock handler acquired during discovery.
+  final MulticastLockHandler? multicastLock;
 
   final MDnsClient _client;
   final Map<String, DiscoveredHost> _cache = <String, DiscoveredHost>{};
@@ -84,23 +111,28 @@ class MdnsLanDiscovery implements LanDiscovery {
     final cached = _cache[deviceId];
     if (cached != null) return cached;
 
-    await _ensureStarted();
+    await multicastLock?.acquire();
+    try {
+      await _ensureStarted();
 
-    final completer = Completer<DiscoveredHost?>();
-    final timer = Timer(timeout, () {
-      if (!completer.isCompleted) {
-        completer.complete(null);
+      final completer = Completer<DiscoveredHost?>();
+      final timer = Timer(timeout, () {
+        if (!completer.isCompleted) {
+          completer.complete(null);
+        }
+      });
+
+      unawaited(_lookupLoop(deviceId, completer));
+
+      final result = await completer.future;
+      timer.cancel();
+      if (result != null) {
+        _cache[deviceId] = result;
       }
-    });
-
-    unawaited(_lookupLoop(deviceId, completer));
-
-    final result = await completer.future;
-    timer.cancel();
-    if (result != null) {
-      _cache[deviceId] = result;
+      return result;
+    } finally {
+      await multicastLock?.release();
     }
-    return result;
   }
 
   Future<void> _lookupLoop(

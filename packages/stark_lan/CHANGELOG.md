@@ -1,3 +1,8 @@
+## 0.2.0
+
+- Add `MulticastLockHandler` and `NoopMulticastLockHandler` hooks to `MdnsLanDiscovery` so Android apps can acquire/release `WifiManager.MulticastLock` around mDNS discovery.
+- Implement `WifiManager.MulticastLock` `MethodChannel` in the Flutter `example/` app and document Android multicast lock + `adb reverse` fallback for AP-isolated Wi-Fi.
+
 ## 0.1.3
 
 - Add StarkLAN Arc Reactor logo banner to `README.md`.
