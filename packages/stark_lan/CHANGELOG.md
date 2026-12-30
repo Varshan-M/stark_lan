@@ -1,3 +1,7 @@
+## 0.2.1
+
+- Add author attribution (`Varshan M`) to `README.md`.
+
 ## 0.2.0
 
 - Add `MulticastLockHandler` and `NoopMulticastLockHandler` hooks to `MdnsLanDiscovery` so Android apps can acquire/release `WifiManager.MulticastLock` around mDNS discovery.
