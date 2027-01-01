@@ -34,8 +34,13 @@ Future<void> main(List<String> arguments) async {
         )
         ..addOption(
           'ttl',
-          defaultsTo: '120',
-          help: 'Pairing code/PIN validity in seconds (default: 120).',
+          defaultsTo: '300',
+          help: 'Pairing code/PIN validity in seconds (default: 300).',
+        )
+        ..addFlag(
+          'qr',
+          defaultsTo: true,
+          help: 'Print a compact QR code in the terminal.',
         ),
     )
     ..addFlag('help', abbr: 'h', negatable: false, help: 'Show usage.');
@@ -96,7 +101,9 @@ Future<void> main(List<String> arguments) async {
     stdout.writeln(
         'Pairing PIN : ${pairing.pin} (expires ${pairing.expiresAt.toLocal()})');
     stdout.writeln('Pairing URI : ${pairing.pairingUri}\n');
-    _printAsciiQr(pairing.pairingUri.toString());
+    if (cmd['qr'] as bool) {
+      _printAsciiQr(pairing.pairingUri.toString());
+    }
     stdout.writeln('\nPress Ctrl+C to stop.');
 
     await ProcessSignal.sigint.watch().first;
@@ -168,16 +175,13 @@ void _printAsciiQr(String data) {
   final qrImage = QrImage(qrCode);
   final count = qrImage.moduleCount;
 
-  // Render 2 vertical QR rows per terminal line using Unicode half-blocks,
-  // cutting vertical terminal height in half while staying scannable.
-  for (var y = -1; y <= count; y += 2) {
-    final row = StringBuffer('  ');
-    for (var x = -1; x <= count; x++) {
-      final topDark =
-          (x >= 0 && x < count && y >= 0 && y < count) && qrImage.isDark(y, x);
-      final bottomDark =
-          (x >= 0 && x < count && (y + 1) >= 0 && (y + 1) < count) &&
-              qrImage.isDark(y + 1, x);
+  // Render 2 vertical QR rows per terminal line using Unicode half-blocks
+  // with zero extra border padding for the most compact terminal footprint.
+  for (var y = 0; y < count; y += 2) {
+    final row = StringBuffer(' ');
+    for (var x = 0; x < count; x++) {
+      final topDark = qrImage.isDark(y, x);
+      final bottomDark = (y + 1) < count && qrImage.isDark(y + 1, x);
 
       if (topDark && bottomDark) {
         row.write('█');
