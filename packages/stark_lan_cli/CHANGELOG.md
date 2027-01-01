@@ -1,3 +1,8 @@
+## 0.1.3
+
+- Compact half-block terminal QR code (`--no-qr` flag supported) and shorter pairing URI.
+- Increase default pairing TTL to 300 seconds (`--ttl` configurable).
+
 ## 0.1.2
 
 - Pin `qr: ^3.0.2` to match Dart 3.5+ compatibility and restore full static analysis & platform scores.
