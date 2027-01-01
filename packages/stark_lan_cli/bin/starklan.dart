@@ -31,6 +31,11 @@ Future<void> main(List<String> arguments) async {
         ..addOption(
           'host',
           help: 'Optional LAN IPv4 address override for the pairing URI.',
+        )
+        ..addOption(
+          'ttl',
+          defaultsTo: '120',
+          help: 'Pairing code/PIN validity in seconds (default: 120).',
         ),
     )
     ..addFlag('help', abbr: 'h', negatable: false, help: 'Show usage.');
@@ -49,6 +54,7 @@ Future<void> main(List<String> arguments) async {
     final targetUri = Uri.parse(cmd['target'] as String);
     final port = int.parse(cmd['port'] as String);
     final name = cmd['name'] as String;
+    final ttlSeconds = int.parse(cmd['ttl'] as String);
 
     final deviceId = _generateDeviceId();
     final detectedIps = await _detectLanIpv4Addresses();
@@ -73,6 +79,7 @@ Future<void> main(List<String> arguments) async {
       deviceName: name,
       targetUri: targetUri,
       certBundle: certBundle,
+      registry: PairingRegistry(pairingTtl: Duration(seconds: ttlSeconds)),
     );
 
     final boundPort = await proxy.start(port: port);
@@ -159,10 +166,28 @@ void _printAsciiQr(String data) {
     errorCorrectLevel: QrErrorCorrectLevel.L,
   );
   final qrImage = QrImage(qrCode);
-  for (var y = 0; y < qrImage.moduleCount; y++) {
+  final count = qrImage.moduleCount;
+
+  // Render 2 vertical QR rows per terminal line using Unicode half-blocks,
+  // cutting vertical terminal height in half while staying scannable.
+  for (var y = -1; y <= count; y += 2) {
     final row = StringBuffer('  ');
-    for (var x = 0; x < qrImage.moduleCount; x++) {
-      row.write(qrImage.isDark(y, x) ? '██' : '  ');
+    for (var x = -1; x <= count; x++) {
+      final topDark =
+          (x >= 0 && x < count && y >= 0 && y < count) && qrImage.isDark(y, x);
+      final bottomDark =
+          (x >= 0 && x < count && (y + 1) >= 0 && (y + 1) < count) &&
+              qrImage.isDark(y + 1, x);
+
+      if (topDark && bottomDark) {
+        row.write('█');
+      } else if (topDark) {
+        row.write('▀');
+      } else if (bottomDark) {
+        row.write('▄');
+      } else {
+        row.write(' ');
+      }
     }
     stdout.writeln(row.toString());
   }
