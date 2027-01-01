@@ -97,7 +97,6 @@ class StarkLanProxyServer {
     final session = registry.createPairingSession();
     final payload = PairingPayload(
       deviceId: deviceId,
-      deviceName: deviceName,
       certificateFingerprint: certBundle.sha256Fingerprint,
       oneTimeCode: session.qrCode,
       port: port ?? 8443,

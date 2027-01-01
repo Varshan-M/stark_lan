@@ -99,7 +99,7 @@ class PairingRegistry {
 
   /// Generates a fresh single-use QR pairing code and 6-digit PIN.
   ({String qrCode, String pin, DateTime expiresAt}) createPairingSession() {
-    _activeQrCode = _randomHex(16);
+    _activeQrCode = _randomHex(8);
     _activePin = _randomPin();
     _pairingExpiresAt = DateTime.now().toUtc().add(pairingTtl);
     _pairingConsumed = false;
