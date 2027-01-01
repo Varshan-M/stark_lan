@@ -71,7 +71,7 @@ final class PairingRateLimited extends PairingAttemptResult {
 class PairingRegistry {
   /// Creates a [PairingRegistry].
   PairingRegistry({
-    this.pairingTtl = const Duration(seconds: 120),
+    this.pairingTtl = const Duration(seconds: 300),
     this.maxFailedAttempts = 5,
     this.rateLimitWindow = const Duration(minutes: 5),
     Random? random,
