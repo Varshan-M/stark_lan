@@ -36,7 +36,7 @@ StarkLAN lets Flutter apps on Android and iOS discover and securely communicate 
 
 ## Author
 
-Built by **[Varshan M](https://github.com/Varshan-M)**.
+Built by **Varshan M** ([GitHub](https://github.com/Varshan-M) · [LinkedIn](https://www.linkedin.com/in/varshanm/)).
 
 ## License
 

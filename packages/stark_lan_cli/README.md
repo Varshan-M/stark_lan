@@ -91,7 +91,7 @@ The CLI prints:
 
 ## Author
 
-Built by **[Varshan M](https://github.com/Varshan-M)**.
+Built by **Varshan M** ([GitHub](https://github.com/Varshan-M) · [LinkedIn](https://www.linkedin.com/in/varshanm/)).
 
 ---
 
