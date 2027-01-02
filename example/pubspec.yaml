@@ -30,6 +30,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  stark_lan: ^0.3.0
+  stark_lan_ui:
+    path: ../packages/stark_lan_ui
+
+dependency_overrides:
   stark_lan:
     path: ../packages/stark_lan
 

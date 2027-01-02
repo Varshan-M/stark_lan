@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:stark_lan/stark_lan.dart';
+import 'package:stark_lan_ui/stark_lan_ui.dart';
 
 class _AndroidMulticastLock implements MulticastLockHandler {
   static const _channel = MethodChannel('dev.starklan/multicast_lock');
@@ -33,8 +34,7 @@ void main() {
   runApp(const StarkLanExampleApp());
 }
 
-/// Example Flutter application demonstrating StarkLAN pairing, connection
-/// status streaming, and pinned local HTTPS requests.
+/// Example Flutter application demonstrating `stark_lan` + `stark_lan_ui`.
 class StarkLanExampleApp extends StatelessWidget {
   const StarkLanExampleApp({super.key});
 
@@ -60,7 +60,6 @@ class StarkLanHomePage extends StatefulWidget {
 
 class _StarkLanHomePageState extends State<StarkLanHomePage>
     with WidgetsBindingObserver {
-  final _uriController = TextEditingController();
   final _pathController = TextEditingController(text: '/');
 
   final _credentialStore = InMemoryCredentialStore();
@@ -68,13 +67,9 @@ class _StarkLanHomePageState extends State<StarkLanHomePage>
   late final PairingClient _pairingClient;
 
   StarkLanClient? _client;
-  StreamSubscription<StarkLanConnectionState>? _stateSub;
-  StarkLanConnectionState _connectionState =
-      StarkLanConnectionState.disconnected;
-
   PairedDevice? _pairedDevice;
-  String _output = 'Run `starklan expose` on your laptop and paste the '
-      'starklan://pair URI above to connect.';
+  String _output = 'Run `starklan expose` on your laptop and tap "Pair Device" '
+      'to connect via URI or 6-digit PIN.';
   bool _busy = false;
 
   @override
@@ -94,47 +89,28 @@ class _StarkLanHomePageState extends State<StarkLanHomePage>
     }
   }
 
-  Future<void> _pair() async {
-    final raw = _uriController.text.trim();
-    if (raw.isEmpty) return;
+  Future<void> _openPairingSheet() async {
+    final device = await showStarkLanPairingSheet(
+      context,
+      pairingClient: _pairingClient,
+      clientName: 'StarkLAN Example App',
+    );
+    if (device == null || !mounted) return;
+
+    _client?.close();
+    final client = StarkLanClient(
+      deviceId: device.deviceId,
+      credentialStore: _credentialStore,
+      discovery: _discovery,
+      pairingClient: _pairingClient,
+    );
 
     setState(() {
-      _busy = true;
-      _output = 'Pairing over pinned TLS...';
+      _pairedDevice = device;
+      _client = client;
+      _output = 'Paired with ${device.name} (${device.deviceId})\n'
+          'Pinned SHA-256: ${device.certificateFingerprint}';
     });
-
-    try {
-      final device = await _pairingClient.pairFromUri(
-        raw,
-        clientName: 'StarkLAN Example App',
-      );
-      await _stateSub?.cancel();
-      _client?.close();
-
-      final client = StarkLanClient(
-        deviceId: device.deviceId,
-        credentialStore: _credentialStore,
-        discovery: _discovery,
-        pairingClient: _pairingClient,
-      );
-
-      _stateSub = client.connectionState.listen((next) {
-        if (mounted) {
-          setState(() => _connectionState = next);
-        }
-      });
-
-      setState(() {
-        _pairedDevice = device;
-        _client = client;
-        _output = 'Paired with ${device.name} (${device.deviceId})\n'
-            'Pinned SHA-256: ${device.certificateFingerprint}';
-      });
-    } on StarkLanException catch (e) {
-      setState(() => _output = 'Pairing error: ${e.message}');
-    } finally {
-      setState(() => _busy = false);
-    }
   }
 
   Future<void> _sendGet() async {
@@ -162,10 +138,8 @@ class _StarkLanHomePageState extends State<StarkLanHomePage>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _stateSub?.cancel();
     _client?.close();
     _discovery.dispose();
-    _uriController.dispose();
     _pathController.dispose();
     super.dispose();
   }
@@ -177,26 +151,18 @@ class _StarkLanHomePageState extends State<StarkLanHomePage>
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Chip(
-            label: Text('Status: ${_connectionState.name}'),
-            avatar: Icon(
-              _connectionState == StarkLanConnectionState.connectedLocal
-                  ? Icons.lock
-                  : Icons.wifi_find,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: StarkLanStatusBadge(
+              connectionStateStream:
+                  _client?.connectionState ?? const Stream.empty(),
+              initialState:
+                  _client?.currentState ?? StarkLanConnectionState.disconnected,
             ),
           ),
           const SizedBox(height: 16),
-          TextField(
-            controller: _uriController,
-            decoration: const InputDecoration(
-              labelText: 'starklan://pair URI',
-              border: OutlineInputBorder(),
-            ),
-            maxLines: 2,
-          ),
-          const SizedBox(height: 8),
           FilledButton.icon(
-            onPressed: _busy ? null : _pair,
+            onPressed: _busy ? null : _openPairingSheet,
             icon: const Icon(Icons.qr_code_2),
             label: const Text('Pair Device'),
           ),
