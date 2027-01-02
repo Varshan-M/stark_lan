@@ -2,7 +2,7 @@ name: stark_lan_cli
 description: >-
   Companion CLI and strict loopback-only HTTPS reverse proxy for StarkLAN,
   with ECDSA P-256 cert generation, ephemeral QR/PIN pairing, and rate limiting.
-version: 0.2.0
+version: 0.2.1
 repository: https://github.com/Varshan-M/stark_lan
 issue_tracker: https://github.com/Varshan-M/stark_lan/issues
 topics:

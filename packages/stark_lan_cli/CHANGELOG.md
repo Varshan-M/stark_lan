@@ -1,3 +1,7 @@
+## 0.2.1
+
+- Simplify pairing flow to QR/URI only (removed 6-digit PIN overhead while keeping rate limiting).
+
 ## 0.2.0
 
 - Add live mDNS responder (`MdnsAdvertiser`) advertising `_starklan._tcp.local` on `224.0.0.251:5353`.

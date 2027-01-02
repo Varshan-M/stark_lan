@@ -1,3 +1,7 @@
+## 0.3.1
+
+- Simplify pairing API to QR/URI pairing (removed `pairWithPin`).
+
 ## 0.3.0
 
 - Add `FileCredentialStore` for persistent pure-Dart credential storage across restarts.

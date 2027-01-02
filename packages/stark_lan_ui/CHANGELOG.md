@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Simplify `StarkLanPairingCard` to QR code scan and `starklan://pair` URI pairing (removed PIN tab).
+
 ## 0.1.1
 
 - Expand `README.md` with full usage examples, architecture diagram, and pub.dev badges.
