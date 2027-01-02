@@ -1,3 +1,9 @@
+## 0.2.0
+
+- Add live mDNS responder (`MdnsAdvertiser`) advertising `_starklan._tcp.local` on `224.0.0.251:5353`.
+- Add authenticated `wss://` WebSocket upgrade proxying to `--target`.
+- Return `deviceId` in `/__starklan/pair` response for `PairingClient.pairWithPin`.
+
 ## 0.1.3
 
 - Compact half-block terminal QR code (`--no-qr` flag supported) and shorter pairing URI.

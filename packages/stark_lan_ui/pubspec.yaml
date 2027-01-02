@@ -1,0 +1,27 @@
+name: stark_lan_ui
+description: >-
+  Optional Flutter UI widgets for StarkLAN (connection status badge and
+  QR/URI + 6-digit PIN pairing sheet).
+version: 0.1.0
+repository: https://github.com/Varshan-M/stark_lan
+issue_tracker: https://github.com/Varshan-M/stark_lan/issues
+topics:
+  - flutter
+  - networking
+  - security
+  - ui
+  - local-first
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+  flutter: '>=3.22.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  stark_lan: ^0.3.0
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+  flutter_test:
+    sdk: flutter

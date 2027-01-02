@@ -90,6 +90,17 @@ Future<void> main(List<String> arguments) async {
     final boundPort = await proxy.start(port: port);
     final pairing = proxy.createPairingUri(hostHint: lanIp);
 
+    MdnsAdvertiser? mdns;
+    if (lanIp != null) {
+      mdns = MdnsAdvertiser(
+        deviceId: deviceId,
+        deviceName: name,
+        hostIp: lanIp,
+        port: boundPort,
+      );
+      await mdns.start();
+    }
+
     stdout.writeln('=== StarkLAN Proxy Active ===');
     stdout.writeln('Device Name : $name ($deviceId)');
     stdout.writeln('Target      : $targetUri');
@@ -107,6 +118,7 @@ Future<void> main(List<String> arguments) async {
     stdout.writeln('\nPress Ctrl+C to stop.');
 
     await ProcessSignal.sigint.watch().first;
+    await mdns?.stop();
     await proxy.stop();
   }
 }

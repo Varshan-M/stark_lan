@@ -147,6 +147,11 @@ class StarkLanProxyServer {
         return;
       }
 
+      if (WebSocketTransformer.isUpgradeRequest(request)) {
+        await _forwardWebSocket(request);
+        return;
+      }
+
       await _forwardToTarget(request);
     } catch (e) {
       await _writeJson(
@@ -193,6 +198,7 @@ class StarkLanProxyServer {
     switch (result) {
       case PairingSuccess(:final client):
         await _writeJson(request.response, HttpStatus.ok, <String, dynamic>{
+          'deviceId': deviceId,
           'clientId': client.clientId,
           'accessToken': client.accessToken,
           'refreshToken': client.refreshToken,
@@ -261,6 +267,36 @@ class StarkLanProxyServer {
       'accessToken': updated.accessToken,
       'refreshToken': updated.refreshToken,
     });
+  }
+
+  Future<void> _forwardWebSocket(HttpRequest request) async {
+    final wsScheme = targetUri.scheme == 'https' ? 'wss' : 'ws';
+    final forwardUri = Uri(
+      scheme: wsScheme,
+      host: targetUri.host,
+      port: targetUri.port,
+      path: request.uri.path,
+      query: request.uri.hasQuery ? request.uri.query : null,
+    );
+
+    final upstream = await WebSocket.connect(forwardUri.toString());
+    final downstream = await WebSocketTransformer.upgrade(request);
+
+    final sub1 = downstream.listen(
+      upstream.add,
+      onDone: upstream.close,
+      onError: (_) => upstream.close(),
+    );
+    final sub2 = upstream.listen(
+      downstream.add,
+      onDone: downstream.close,
+      onError: (_) => downstream.close(),
+    );
+
+    await Future.wait<void>(<Future<void>>[
+      sub1.asFuture<void>().catchError((_) {}),
+      sub2.asFuture<void>().catchError((_) {}),
+    ]);
   }
 
   Future<void> _forwardToTarget(HttpRequest request) async {

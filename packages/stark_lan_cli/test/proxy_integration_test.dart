@@ -14,6 +14,11 @@ void main() {
     setUp(() async {
       backend = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       backend.listen((HttpRequest req) async {
+        if (WebSocketTransformer.isUpgradeRequest(req)) {
+          final ws = await WebSocketTransformer.upgrade(req);
+          ws.listen((msg) => ws.add('echo:$msg'), onDone: ws.close);
+          return;
+        }
         final authHeader = req.headers.value(HttpHeaders.authorizationHeader);
         final clientHeader = req.headers.value('x-starklan-client');
         final body = await utf8.decoder.bind(req).join();
@@ -148,6 +153,13 @@ void main() {
       final afterRefresh = await client.get(Uri.parse('/api/after-refresh'));
       expect(afterRefresh.statusCode, 200);
 
+      // Connect over pinned wss:// WebSocket and verify bidirectional echo.
+      final ws = await client.connectWebSocket(Uri.parse('/ws'));
+      ws.add('ping-ws');
+      final wsReply = await ws.first;
+      expect(wsReply, 'echo:ping-ws');
+      await ws.close();
+
       // Revoke client and verify access is blocked (401 -> refresh also fails -> StarkLanUnauthorizedException).
       expect(proxy.registry.revokeClient(device.clientId), isTrue);
       await expectLater(
@@ -194,6 +206,21 @@ void main() {
         ),
         throwsA(isA<StarkLanRateLimitedException>()),
       );
+    });
+
+    test('MdnsAdvertiser builds valid DNS-SD announcement packet', () {
+      final advertiser = MdnsAdvertiser(
+        deviceId: 'stk_test_dev',
+        deviceName: 'Test-Laptop',
+        hostIp: '192.168.1.50',
+        port: 8443,
+      );
+      final packet = advertiser.buildAnnouncementPacket();
+      // Header (12 bytes) + PTR/SRV/TXT/A records
+      expect(packet.length, greaterThan(60));
+      // Response + Authoritative flag (0x84, 0x00) and 4 answers
+      expect(packet[2], 0x84);
+      expect(packet[7], 4);
     });
   });
 }

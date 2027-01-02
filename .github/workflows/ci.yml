@@ -52,3 +52,10 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
+
+      - name: Analyze & test stark_lan_ui
+        working-directory: packages/stark_lan_ui
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
