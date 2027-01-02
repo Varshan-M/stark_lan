@@ -1,3 +1,7 @@
+## 0.1.1
+
+- Expand `README.md` with full usage examples, architecture diagram, and pub.dev badges.
+
 ## 0.1.0
 
 - Initial release of `stark_lan_ui`:
