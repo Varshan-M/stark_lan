@@ -1,3 +1,9 @@
+## 0.3.0
+
+- Add `FileCredentialStore` for persistent pure-Dart credential storage across restarts.
+- Add `PairingClient.pairWithPin` for 6-digit PIN pairing on camera-less/desktop devices.
+- Add `StarkLanClient.connectWebSocket` for authenticated, SHA-256 certificate-pinned `wss://` streaming.
+
 ## 0.2.1
 
 - Add author attribution (`Varshan M`) to `README.md`.

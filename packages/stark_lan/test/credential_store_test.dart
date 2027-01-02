@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:stark_lan/stark_lan.dart';
 import 'package:test/test.dart';
 
@@ -53,6 +55,38 @@ void main() {
       expect(restored.refreshToken, device.refreshToken);
       expect(restored.port, device.port);
       expect(restored.pairedAt, device.pairedAt);
+    });
+  });
+
+  group('FileCredentialStore', () {
+    test('persists paired devices across store instances', () async {
+      final tempDir = await Directory.systemTemp.createTemp('stark_lan_store_');
+      addTearDown(() => tempDir.delete(recursive: true));
+      final file = File('${tempDir.path}/devices.json');
+
+      final device = PairedDevice(
+        deviceId: 'dev-file-1',
+        name: 'Desktop',
+        certificateFingerprint: validFp,
+        clientId: 'c1',
+        accessToken: 'acc-1',
+        refreshToken: 'ref-1',
+        port: 8443,
+        pairedAt: DateTime.utc(2026, 6, 1),
+      );
+
+      final store1 = FileCredentialStore(file);
+      await store1.saveDevice(device);
+
+      // Read from a fresh FileCredentialStore instance pointing to same file.
+      final store2 = FileCredentialStore(file);
+      final loaded = await store2.getDevice('dev-file-1');
+      expect(loaded, isNotNull);
+      expect(loaded!.accessToken, 'acc-1');
+      expect((await store2.listDevices()).length, 1);
+
+      await store2.removeDevice('dev-file-1');
+      expect(await store2.getDevice('dev-file-1'), isNull);
     });
   });
 }

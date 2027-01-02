@@ -86,6 +86,113 @@ class StarkLanClient extends http.BaseClient {
     return IOClient(ioClient);
   }
 
+  /// Opens an authenticated, SHA-256 certificate-pinned [WebSocket]
+  /// (`wss://`) connection to [path] on the paired local host.
+  ///
+  /// Automatically resolves the host via [LanDiscovery], handles IP-change
+  /// re-discovery, and refreshes an expired token once if the upgrade fails.
+  Future<WebSocket> connectWebSocket(
+    Uri path, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) async {
+    final device = await _credentialStore.getDevice(deviceId);
+    if (device == null) {
+      _emitState(StarkLanConnectionState.disconnected);
+      throw StarkLanUnauthorizedException('Device $deviceId is not paired.');
+    }
+
+    final host = await _resolveLocalHost(device);
+    if (host == null) {
+      _emitState(StarkLanConnectionState.disconnected);
+      throw StarkLanUnavailableException(
+        'Local device $deviceId is unreachable for WebSocket connection.',
+      );
+    }
+
+    try {
+      final ws = await _dialWebSocket(
+        path,
+        device,
+        host,
+        headers: headers,
+        protocols: protocols,
+      );
+      _emitState(StarkLanConnectionState.connectedLocal);
+      return ws;
+    } on WebSocketException catch (e) {
+      if (e.message.contains('401')) {
+        final refreshed = await _pairingClient.refreshToken(device, host: host);
+        final ws = await _dialWebSocket(
+          path,
+          refreshed,
+          host,
+          headers: headers,
+          protocols: protocols,
+        );
+        _emitState(StarkLanConnectionState.connectedLocal);
+        return ws;
+      }
+      _emitState(StarkLanConnectionState.disconnected);
+      rethrow;
+    } on StarkLanPinMismatchException {
+      _emitState(StarkLanConnectionState.disconnected);
+      rethrow;
+    }
+  }
+
+  Future<WebSocket> _dialWebSocket(
+    Uri path,
+    PairedDevice device,
+    String host, {
+    Map<String, dynamic>? headers,
+    Iterable<String>? protocols,
+  }) async {
+    final wsUri = Uri(
+      scheme: 'wss',
+      host: host,
+      port: device.port,
+      path: path.path.isEmpty ? '/' : path.path,
+      query: path.hasQuery ? path.query : null,
+    );
+
+    String? mismatchedExpected;
+    String? mismatchedActual;
+    final ioClient = PinnedTlsHttpClient.createIoHttpClient(
+      expectedSha256Fingerprint: device.certificateFingerprint,
+      connectionTimeout: requestTimeout,
+      onPinMismatch: (expected, actual) {
+        mismatchedExpected = expected;
+        mismatchedActual = actual;
+      },
+    );
+
+    final mergedHeaders = <String, dynamic>{
+      if (headers != null) ...headers,
+      'Authorization': 'Bearer ${device.accessToken}',
+      'X-StarkLAN-Client': device.clientId,
+    };
+
+    try {
+      return await WebSocket.connect(
+        wsUri.toString(),
+        headers: mergedHeaders,
+        protocols: protocols,
+        customClient: ioClient,
+      ).timeout(requestTimeout);
+    } on HandshakeException catch (e) {
+      if (mismatchedExpected != null) {
+        throw StarkLanPinMismatchException(
+          'Server certificate SHA-256 fingerprint mismatch.',
+          expectedFingerprint: mismatchedExpected!,
+          actualFingerprint: mismatchedActual,
+          cause: e,
+        );
+      }
+      rethrow;
+    }
+  }
+
   /// Call when OS network conditions change (e.g. Wi-Fi switch or app resume)
   /// to invalidate cached local IPs and trigger re-discovery on next request.
   void notifyNetworkChanged() {

@@ -3,6 +3,7 @@
 library;
 
 export 'src/auth/credential_store.dart';
+export 'src/auth/file_credential_store.dart';
 export 'src/auth/paired_device.dart';
 export 'src/auth/pairing_client.dart';
 export 'src/auth/pairing_payload.dart';
