@@ -45,6 +45,8 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>StarkLAN uses the camera to scan pairing QR codes from your host terminal.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>StarkLAN uses your local network to securely discover and connect to paired services on your Wi-Fi.</string>
 	<key>NSBonjourServices</key>

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:stark_lan/stark_lan.dart';
 import 'package:stark_lan_ui/stark_lan_ui.dart';
 
@@ -89,11 +90,20 @@ class _StarkLanHomePageState extends State<StarkLanHomePage>
     }
   }
 
+  Future<String?> _scanQrCode() async {
+    return Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(
+        builder: (_) => const _QrScannerPage(),
+      ),
+    );
+  }
+
   Future<void> _openPairingSheet() async {
     final device = await showStarkLanPairingSheet(
       context,
       pairingClient: _pairingClient,
       clientName: 'StarkLAN Example App',
+      onScanQr: _scanQrCode,
     );
     if (device == null || !mounted) return;
 
@@ -188,6 +198,37 @@ class _StarkLanHomePageState extends State<StarkLanHomePage>
             style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _QrScannerPage extends StatefulWidget {
+  const _QrScannerPage();
+
+  @override
+  State<_QrScannerPage> createState() => _QrScannerPageState();
+}
+
+class _QrScannerPageState extends State<_QrScannerPage> {
+  bool _handled = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Scan StarkLAN QR')),
+      body: MobileScanner(
+        onDetect: (capture) {
+          if (_handled) return;
+          for (final barcode in capture.barcodes) {
+            final value = barcode.rawValue;
+            if (value != null && value.startsWith('starklan://pair')) {
+              _handled = true;
+              Navigator.of(context).pop(value);
+              break;
+            }
+          }
+        },
       ),
     );
   }

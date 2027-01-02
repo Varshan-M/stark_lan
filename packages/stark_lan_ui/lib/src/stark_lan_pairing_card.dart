@@ -11,6 +11,7 @@ class StarkLanPairingCard extends StatefulWidget {
     required this.clientName,
     this.onPaired,
     this.onScanQr,
+    this.showPinTab = false,
   });
 
   /// [PairingClient] used to execute the handshake.
@@ -24,6 +25,9 @@ class StarkLanPairingCard extends StatefulWidget {
 
   /// Optional callback to launch a QR scanner and return the scanned URI.
   final Future<String?> Function()? onScanQr;
+
+  /// Whether to show the 6-digit PIN + manual SHA-256 tab.
+  final bool showPinTab;
 
   @override
   State<StarkLanPairingCard> createState() => _StarkLanPairingCardState();
@@ -104,28 +108,30 @@ class _StarkLanPairingCardState extends State<StarkLanPairingCard> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment<bool>(
-                  value: false,
-                  label: Text('QR / URI'),
-                  icon: Icon(Icons.qr_code_2),
-                ),
-                ButtonSegment<bool>(
-                  value: true,
-                  label: Text('6-Digit PIN'),
-                  icon: Icon(Icons.pin),
-                ),
-              ],
-              selected: <bool>{_usePinMode},
-              onSelectionChanged: (selection) {
-                setState(() {
-                  _usePinMode = selection.first;
-                  _error = null;
-                });
-              },
-            ),
-            const SizedBox(height: 16),
+            if (widget.showPinTab) ...[
+              SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment<bool>(
+                    value: false,
+                    label: Text('QR / URI'),
+                    icon: Icon(Icons.qr_code_2),
+                  ),
+                  ButtonSegment<bool>(
+                    value: true,
+                    label: Text('6-Digit PIN'),
+                    icon: Icon(Icons.pin),
+                  ),
+                ],
+                selected: <bool>{_usePinMode},
+                onSelectionChanged: (selection) {
+                  setState(() {
+                    _usePinMode = selection.first;
+                    _error = null;
+                  });
+                },
+              ),
+              const SizedBox(height: 16),
+            ],
             if (!_usePinMode) ...[
               TextField(
                 controller: _uriController,

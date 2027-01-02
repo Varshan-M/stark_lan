@@ -44,6 +44,7 @@ void main() {
           body: StarkLanPairingCard(
             pairingClient: pairingClient,
             clientName: 'Widget Test',
+            showPinTab: true,
           ),
         ),
       ),
