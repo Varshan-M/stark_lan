@@ -24,7 +24,6 @@ Future<void> main() async {
 
   stdout.writeln('Listening on https://127.0.0.1:$port');
   stdout.writeln('Pairing URI: ${pairing.pairingUri}');
-  stdout.writeln('Pairing PIN: ${pairing.pin}');
 
   await proxy.stop();
 }

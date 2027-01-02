@@ -32,7 +32,7 @@ void main() {
     expect(find.text('Cloud Fallback'), findsOneWidget);
   });
 
-  testWidgets('StarkLanPairingCard toggles between QR/URI and 6-Digit PIN',
+  testWidgets('StarkLanPairingCard renders Scan QR Code and URI input',
       (WidgetTester tester) async {
     final pairingClient = PairingClient(
       credentialStore: InMemoryCredentialStore(),
@@ -44,18 +44,14 @@ void main() {
           body: StarkLanPairingCard(
             pairingClient: pairingClient,
             clientName: 'Widget Test',
-            showPinTab: true,
+            onScanQr: () async => null,
           ),
         ),
       ),
     );
 
+    expect(find.text('Scan QR Code'), findsOneWidget);
     expect(find.text('starklan://pair URI'), findsOneWidget);
-
-    await tester.tap(find.text('6-Digit PIN'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Host IP'), findsOneWidget);
-    expect(find.text('SHA-256 Fingerprint'), findsOneWidget);
+    expect(find.text('Pair Device'), findsOneWidget);
   });
 }

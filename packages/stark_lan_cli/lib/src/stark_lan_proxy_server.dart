@@ -90,8 +90,8 @@ class StarkLanProxyServer {
   }
 
   /// Creates a new one-time pairing session and returns its `starklan://pair`
-  /// URI and 6-digit PIN.
-  ({Uri pairingUri, String pin, DateTime expiresAt}) createPairingUri({
+  /// URI and expiration timestamp.
+  ({Uri pairingUri, DateTime expiresAt}) createPairingUri({
     String? hostHint,
   }) {
     final session = registry.createPairingSession();
@@ -104,7 +104,6 @@ class StarkLanProxyServer {
     );
     return (
       pairingUri: payload.toUri(),
-      pin: session.pin,
       expiresAt: session.expiresAt,
     );
   }

@@ -161,39 +161,5 @@ void main() {
       expect(updated.refreshToken, 'new-ref');
       expect((await store.getDevice('dev-1'))?.accessToken, 'new-acc');
     });
-
-    test('pairWithPin pairs using 6-digit PIN and server-returned deviceId',
-        () async {
-      final store = InMemoryCredentialStore();
-      final pairingClient = PairingClient(
-        credentialStore: store,
-        clientFactory: (fp, {onPinMismatch}) => MockClient((request) async {
-          final body = jsonDecode(request.body) as Map<String, dynamic>;
-          expect(body['pairingCode'], '417513');
-          return http.Response(
-            jsonEncode(<String, dynamic>{
-              'deviceId': 'stk_server_1',
-              'deviceName': 'My-Desktop',
-              'clientId': 'cli_1',
-              'accessToken': 'acc-pin',
-              'refreshToken': 'ref-pin',
-            }),
-            200,
-          );
-        }),
-      );
-
-      final device = await pairingClient.pairWithPin(
-        host: '192.168.1.30',
-        port: 8443,
-        pin: '417513',
-        expectedFingerprint: validFp,
-        clientName: 'TV App',
-      );
-
-      expect(device.deviceId, 'stk_server_1');
-      expect(device.name, 'My-Desktop');
-      expect((await store.getDevice('stk_server_1'))?.accessToken, 'acc-pin');
-    });
   });
 }

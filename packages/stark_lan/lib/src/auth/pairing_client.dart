@@ -59,29 +59,6 @@ class PairingClient {
     return pair(payload, clientName: clientName, overrideHost: overrideHost);
   }
 
-  /// Pairs with a host using a 6-digit [pin], [host], [port], and
-  /// [expectedFingerprint] (ideal for desktop, TV, or camera-less devices).
-  Future<PairedDevice> pairWithPin({
-    required String host,
-    required int port,
-    required String pin,
-    required String expectedFingerprint,
-    required String clientName,
-    String? deviceId,
-  }) {
-    final resolvedId = (deviceId != null && deviceId.trim().isNotEmpty)
-        ? deviceId
-        : '$host:$port';
-    final payload = PairingPayload(
-      deviceId: resolvedId,
-      certificateFingerprint: expectedFingerprint,
-      oneTimeCode: pin.trim(),
-      port: port,
-      hostHint: host,
-    );
-    return pair(payload, clientName: clientName, overrideHost: host);
-  }
-
   /// Exchanges a short-lived [PairingPayload] for per-device credentials over
   /// pinned TLS and saves the resulting [PairedDevice] in [CredentialStore].
   Future<PairedDevice> pair(

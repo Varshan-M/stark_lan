@@ -93,25 +93,21 @@ class PairingRegistry {
       <String, List<DateTime>>{};
 
   String? _activeQrCode;
-  String? _activePin;
   DateTime? _pairingExpiresAt;
   bool _pairingConsumed = false;
 
-  /// Generates a fresh single-use QR pairing code and 6-digit PIN.
-  ({String qrCode, String pin, DateTime expiresAt}) createPairingSession() {
+  /// Generates a fresh single-use QR pairing code.
+  ({String qrCode, DateTime expiresAt}) createPairingSession() {
     _activeQrCode = _randomHex(8);
-    _activePin = _randomPin();
     _pairingExpiresAt = DateTime.now().toUtc().add(pairingTtl);
     _pairingConsumed = false;
     return (
       qrCode: _activeQrCode!,
-      pin: _activePin!,
       expiresAt: _pairingExpiresAt!,
     );
   }
 
-  /// Attempts to consume [code] (either the QR code or 6-digit PIN) for
-  /// [remoteIp].
+  /// Attempts to consume [code] for [remoteIp].
   PairingAttemptResult attemptPairing({
     required String code,
     required String clientName,
@@ -143,8 +139,7 @@ class PairingRegistry {
           statusCode: 410);
     }
 
-    final matches = _constantTimeEquals(code, _activeQrCode!) ||
-        _constantTimeEquals(code, _activePin!);
+    final matches = _constantTimeEquals(code, _activeQrCode!);
 
     if (!matches) {
       _recordFailure(remoteIp, now);
@@ -241,11 +236,6 @@ class PairingRegistry {
       buffer.write(_random.nextInt(256).toRadixString(16).padLeft(2, '0'));
     }
     return buffer.toString();
-  }
-
-  String _randomPin() {
-    final value = _random.nextInt(1000000);
-    return value.toString().padLeft(6, '0');
   }
 
   bool _constantTimeEquals(String a, String b) {

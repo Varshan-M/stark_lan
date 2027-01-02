@@ -110,8 +110,7 @@ Future<void> main(List<String> arguments) async {
     }
     stdout.writeln('Fingerprint : ${certBundle.sha256Fingerprint}');
     stdout.writeln(
-        'Pairing PIN : ${pairing.pin} (expires ${pairing.expiresAt.toLocal()})');
-    stdout.writeln('Pairing URI : ${pairing.pairingUri}\n');
+        'Pairing URI : ${pairing.pairingUri} (expires ${pairing.expiresAt.toLocal()})\n');
     if (cmd['qr'] as bool) {
       _printAsciiQr(pairing.pairingUri.toString());
     }
